@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Társas</title>
+    <link rel="stylesheet" href="tarsas.css">
+</head>
+<body>
+
+<div class="container">
+    <div class="box">
+        <div class="question" id="question">
+            Jöttök társasjátékozni? 😇
+        </div>
+
+        <div class="buttons">
+    <div class="btn yes" id="yes">Igen</div>
+
+    <div class="no-wrapper">
+        <div class="btn no" id="noBtn">Nem</div>
+    </div>
+</div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yes");
+const questionText = document.getElementById("question");
+const buttons = document.querySelector(".buttons");
+
+const texts = ["Naaaaaa 😇","Nem-nem 😇","Bizti? 🥹", "Kérlek? 🥹", "Gondold át 🥹", "Légyszi? 🥹"];
+let textIndex = 0;
+
+noBtn.style.position = "relative";
+
+function moveButton() {
+    const maxX = 120;
+    const maxY = 60;
+
+    const x = (Math.random() * maxX * 2) - maxX;
+    const y = (Math.random() * maxY * 2) - maxY;
+
+    noBtn.style.transform = `translate(${x}px, ${y}px)`;
+}
+
+function updateText() {
+    noBtn.innerText = texts[textIndex];
+    textIndex = (textIndex + 1) % texts.length;
+}
+
+// "Nem"
+noBtn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    moveButton();
+    updateText();
+});
+
+// "Igen"
+emailjs.init({
+  publicKey: "NsCG61rrcqx38Sn6M"
+});
+yesBtn.addEventListener("click", () => {
+    questionText.innerText = "LEGJOBBAK VAGYTOK! 🤩🤩🤩";
+
+    // gombok eltüntetése
+    buttons.style.display = "none";
+    confetti({
+        particleCount: 150,
+        spread: 80,
+        origin: { y: 0.6 }
+    });
+    emailjs.send("service_ckbt4i9", "template_zdnsmqc", {
+    message: "Valaki IGEN-t nyomott az oldaladon!",
+    time: new Date().toLocaleString()
+    })
+    .then(() => {
+        console.log("Email elküldve 👍");
+    })
+    .catch((err) => {
+        console.error("Email hiba:", err);
+    });
+});
+</script>
+</body>
+</html>
